@@ -7,14 +7,24 @@
   [ОЛОНЛОГ]   гаралтын олонлог   — P1, P6
   [ГЭРЭЭ]     алдааны гэрээ       — P2, P8, P10, P11
   [МОНОТОН]   монотон чанар       — P3, P7
-  [ИНВАРИАНТ] муж / инвариант     — P4, P9
+  [ИНВАРИАНТ] муж / инвариант     — P4, P9, P12
   [МЕТАМОРФ]  метаморф харьцаа    — P5
 
 total_score-ийн оролтыг спецификацийн мужаас ӨРГӨН (-5..60) үүсгэдэг —
 зөвхөн хүчинтэй мужид үүсгэвэл заагийн гаднах алдаа хэзээ ч олдохгүй.
+
+B2: P8 ба P9 нь calc.py-гийн нуугдсан алдааг (мөр 62, `lab > 50`, спецификаци 0-40)
+барьдаг. Олдсон сөрөг жишээ зөвхөн .hypothesis/ (gitignore-д) хавтсанд хадгалагддаг
+тул @example-ээр ТОГТООЖ, @pytest.mark.xfail(strict=True)-ээр тэмдэглэсэн:
+  * P8-ийн @example — B1-д Hypothesis-ийн олсон сөрөг жишээ (base бүгд 0, lab=41).
+    B2-т P8-ийг талбар × тал (10 тохиолдол) болгож задалсан: бүхэл P8-ийг xfail болговол
+    Hypothesis @example дээр унаад зогсож, бусад талбарын хамралт алга болдог.
+  * P9-ийн @example — Hypothesis ОЛООГҮЙ (40 ажиллуулалтад 0): P8-ийн олсон lab=41-ээс
+    ГАРААР байгуулсан — бусад талбарыг дээд утгаар нь: 10 + 41 + 10 + 10 + 30 = 101.
+strict=True: алдаа засагдвал (XPASS) тест улаан болж, тэмдэглэгээг арилгахыг сануулна.
 """
 
-from hypothesis import given, strategies as st
+from hypothesis import example, given, strategies as st
 import pytest
 
 import calc
@@ -126,24 +136,43 @@ def test_p11_scholarship_error_contract(bad, v):
 
 # ----------------------------------------------------------------- total_score
 
-@given(
-    base=_valid_args(),
-    field=st.sampled_from(sorted(SPEC_RANGES)),
-    value=wide,
+BUG_REASON = "НУУЦ АЛДАА calc.py:62 — `lab > 50`, спецификаци «лаб 0-40»: lab 41-50 ValueError өгдөггүй"
+
+
+def _p8_case(field, side):
+    """Талбар × тал тус бүр тусдаа тест. Зөвхөн лабын ДЭЭД тал нуугдсан алдаанд өртдөг."""
+    marks = pytest.mark.xfail(strict=True, reason=BUG_REASON) if (field, side) == ("lab", "high") else ()
+    return pytest.param(field, side, marks=marks, id=f"{field}-{side}")
+
+
+@pytest.mark.parametrize(
+    "field,side", [_p8_case(f, s) for f in sorted(SPEC_RANGES) for s in ("low", "high")]
 )
-def test_p8_total_score_error_contract(base, field, value):
-    """P8 [ГЭРЭЭ] Бусад нь хүчинтэй байхад НЭГ талбарыг -5..60 ӨРГӨН мужаас авна:
-    тэр утга спецификацийн мужаас гадуур бол ValueError, дотор бол ValueError ӨГӨХГҮЙ."""
+@given(base=_valid_args(), k=st.integers(min_value=0, max_value=19))
+# B1-д Hypothesis-ийн олсон сөрөг жишээ: base бүгд 0, field='lab', value=41.
+# Шинэ бүтцэд value = hi + 1 + k тул lab-high дээр k=0 -> value=41 (яг ижил жишээ).
+@example(base={"att": 0, "lab": 0, "quiz1": 0, "quiz2": 0, "exam": 0}, k=0)
+def test_p8_total_score_error_contract(field, side, base, k):
+    """P8 [ГЭРЭЭ] Талбар бүрд, доод БА дээд талд: бусад нь хүчинтэй байхад НЭГ талбарыг
+    мужаас гадуур авахад ValueError. Утга -5..60 өргөн мужид: доод -1..-5, дээд hi+1 .. hi+20."""
     lo, hi = SPEC_RANGES[field]
-    args = {**base, field: value}
-    if lo <= value <= hi:
-        calc.total_score(**args)
-    else:
-        with pytest.raises(ValueError):
-            calc.total_score(**args)
+    value = lo - 1 - (k % 5) if side == "low" else hi + 1 + k
+    with pytest.raises(ValueError):
+        calc.total_score(**{**base, field: value})
 
 
+@given(args=_valid_args())
+def test_p12_total_score_valid_inputs(args):
+    """P12 [ИНВАРИАНТ] Бүх талбар спецификацийн мужид бол ValueError гарахгүй, үр дүн нь
+    нийлбэртэй тэнцүү ба 0..100 мужид."""
+    result = calc.total_score(**args)
+    assert result == sum(args.values())
+    assert 0 <= result <= 100
+
+
+@pytest.mark.xfail(strict=True, reason=BUG_REASON + " → нийлбэр 100-аас давна")
 @given(att=wide, lab=wide, quiz1=wide, quiz2=wide, exam=wide)
+@example(att=10, lab=41, quiz1=10, quiz2=10, exam=30)  # P8-аас гараар байгуулсан (дээрх тайлбар)
 def test_p9_total_score_always_between_0_and_100(att, lab, quiz1, quiz2, exam):
     """P9 [ИНВАРИАНТ] Утга буцаасан бол тэр нь ҮРГЭЛЖ 0..100 хооронд (спецификацийн шууд заалт)."""
     try:

@@ -230,3 +230,70 @@ thorough  test_p9_total_score_always_between_0_and_100     олсон:  0 / 20
    гэж бүтэцлэгдсэн тул алдаатай бүсэд хамаагүй их ойртдог. Багшийн хэмжилт ч
    ижил: 0–100 гэсэн шинж 5000 жишээнд олоогүй. **Шинж ногоон байгаа нь алдаагүйн
    баталгаа биш.**
+
+### B2 — Сөрөг жишээг тогтоох: `@example` + `xfail(strict=True)`
+
+Олдсон сөрөг жишээ зөвхөн `.hypothesis/` мэдээллийн санд хадгалагддаг бөгөөд тэр
+хавтас `.gitignore`-д байгаа. B1-ийн хэмжилтээр анхдагч тохиргоо алдааг
+20-оос 8 удаа л олдог тул багшийн шинэ clone дээр тест **ногоон** гарч, олдсон
+алдаа «алга болох» магадлалтай. Тиймээс сөрөг жишээг кодонд тогтоосон:
+
+```python
+BUG_REASON = "НУУЦ АЛДАА calc.py:62 — `lab > 50`, спецификаци «лаб 0-40»: lab 41-50 ValueError өгдөггүй"
+
+@pytest.mark.parametrize(
+    "field,side", [_p8_case(f, s) for f in sorted(SPEC_RANGES) for s in ("low", "high")]
+)   # зөвхөн ("lab", "high") нь xfail(strict=True, reason=BUG_REASON)
+@given(base=_valid_args(), k=st.integers(min_value=0, max_value=19))
+@example(base={"att": 0, "lab": 0, "quiz1": 0, "quiz2": 0, "exam": 0}, k=0)
+def test_p8_total_score_error_contract(field, side, base, k):
+    lo, hi = SPEC_RANGES[field]
+    value = lo - 1 - (k % 5) if side == "low" else hi + 1 + k
+    with pytest.raises(ValueError):
+        calc.total_score(**{**base, field: value})
+```
+
+**B1-ээс хийсэн бүтцийн өөрчлөлт ба шалтгаан.** Эхлээд B1-ийн P8-ийг бүхэлд нь
+`xfail` болгож туршсан: тест `@example` дээр шууд унаад Hypothesis санамсаргүй
+үүсгэлтээ хийхгүй зогсдог тул бусад талбарын (ирц, сорил, шалгалт) алдааны гэрээ
+шалгагдахаа больж, хамралт **Line 35/39, Branch 26/30** болж буурсан. Тиймээс P8-ийг
+**талбар × тал** гэсэн 10 тусдаа тохиолдол болгон задалсан — багшийн «талбар бүрд,
+доод БА дээд талд» гэсэн заалтад ч яг таарна. Зөвхөн `lab-high` нь `xfail`; бусад 9
+нь ногоон бөгөөд хамралт хэвээр. `@example`-ийн утга нь B1-д Hypothesis-ийн
+олсон жишээтэй ижил: `lab-high` дээр `k=0` → `value = 40 + 1 + 0 = 41`, бусад бүгд 0.
+(Hypothesis 6.170.36 үүнийг `.hypothesis/patches/2026-12-15--4ac77ab9.patch` файлд
+`@example(...).via("discovered failure")` гэж өөрөө санал болгосон.) B1-д P8-ийн
+«дотор бол ValueError өгөхгүй» гэсэн хагасыг шинэ **P12** шинж (бүх талбар хүчинтэй →
+үр дүн = нийлбэр, 0..100) авсан.
+
+**P9-ийн `@example` — гараар байгуулсан.** P9-ийг Hypothesis **олоогүй** (B1-д
+40 ажиллуулалтад 0). Гэвч санамсаргүй үүсгэлтэд маш ховор ч олох боломжтой тул
+багшийн clone дээр гэнэт улаан болохгүйн тулд P8-ийн олсон `lab=41`-ээс бусад
+талбарыг дээд утгаар нь авч `@example(att=10, lab=41, quiz1=10, quiz2=10, exam=30)`
+(= **101**) гэж гараар байгуулж, мөн `xfail(strict=True)` болгосон. Үүнийг Hypothesis
+олсон мэт харуулахгүйн тулд кодын тайлбарт ч тодорхой бичсэн.
+
+**`strict=True` яагаад:** хэрэв хэн нэгэн `calc.py:62`-ыг `lab > 40` болгож засвал
+`xfail` тестүүд **XPASS** болж, `strict=True` нь тэдгээрийг **улаан** болгоно —
+«алдаа засагдсан, тэмдэглэгээгээ арилга» гэсэн дохио. `calc.py`-г засаагүй.
+
+### Хамралт
+
+```
+calc.py      39      0     30      0   100%
+XFAIL tests_hypothesis/test_properties.py::test_p8_total_score_error_contract[lab-high] - НУУЦ АЛДАА calc.py:62 — `lab > 50`, спецификаци «лаб 0-40»: lab 41-50 ValueError өгдөггүй
+XFAIL tests_hypothesis/test_properties.py::test_p9_total_score_always_between_0_and_100 - НУУЦ АЛДАА calc.py:62 — `lab > 50`, спецификаци «лаб 0-40»: lab 41-50 ValueError өгдөггүй → нийлбэр 100-аас давна
+======================== 19 passed, 2 xfailed in 0.40s =========================
+results/cov-hypothesis.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
+```
+
+| Хэмжүүр | Утга |
+|---|---|
+| Шинж чанар | **12** (P1–P12), 5 төрөл |
+| pytest-ийн тест | **21** (P8 нь 10 тохиолдол) |
+| Үр дүн | **19 passed, 2 xfailed** |
+| Line | **39/39 = 100.0%** |
+| Branch | **30/30 = 100.0%** |
+
+Баримт: `results/pytest-hypothesis.txt`, `results/cov-hypothesis.json`,
+`results/covpct-hypothesis.txt`

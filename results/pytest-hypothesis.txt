@@ -1,0 +1,22 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-8.4.2, pluggy-1.7.0
+rootdir: /Users/narmandah/Uni/F.CSA313-lab13-autogen
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1, cov-7.1.0, hypothesis-6.170.36
+collected 21 items
+
+tests_hypothesis/test_properties.py ..............x.....x                [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.14.6-final-0 _______________
+
+Name      Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------
+calc.py      39      0     30      0   100%
+-----------------------------------------------------
+TOTAL        39      0     30      0   100%
+Coverage JSON written to file results/cov-hypothesis.json
+=========================== short test summary info ============================
+XFAIL tests_hypothesis/test_properties.py::test_p8_total_score_error_contract[lab-high] - НУУЦ АЛДАА calc.py:62 — `lab > 50`, спецификаци «лаб 0-40»: lab 41-50 ValueError өгдөггүй
+XFAIL tests_hypothesis/test_properties.py::test_p9_total_score_always_between_0_and_100 - НУУЦ АЛДАА calc.py:62 — `lab > 50`, спецификаци «лаб 0-40»: lab 41-50 ValueError өгдөггүй → нийлбэр 100-аас давна
+======================== 19 passed, 2 xfailed in 0.40s =========================
