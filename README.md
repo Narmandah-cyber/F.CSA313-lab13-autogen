@@ -304,7 +304,7 @@ results/cov-hypothesis.json: Line 39/39 = 100.0%  Branch 30/30 = 100.0%
 
 | | AI 1 | AI 2 |
 |---|---|---|
-| Хэрэгсэл | Google Gemini (вэб, үнэгүй түвшин) | OpenAI ChatGPT (вэб, үнэгүй түвшин) |
+| Хэрэгсэл | Google Gemini — Auto горим (вэб) | OpenAI ChatGPT — 6.2, High (вэб) |
 | Prompt, хариу | `prompts/ai1.md` | `prompts/ai2.md` |
 | Тест | `tests_ai1/test_calc.py` | `tests_ai2/test_calc.py` |
 
@@ -404,8 +404,8 @@ Pynguin-ий хийдэг шиг. Харин docstring-ийн «лаб 0-40» г
 |---|---|---|---|---|---|
 | Pynguin | 29 | 39/39 = **100.0%** | 30/30 = **100.0%** | **Үгүй** — assertion нь одоогийн гаралтыг тэмдэглэдэг; `total_score`-д бодит оноо огт туршаагүй | `cov-pynguin.json` |
 | Hypothesis | 21 (12 шинж) | 39/39 = **100.0%** | 30/30 = **100.0%** | **Тийм** — P8, сөрөг жишээ `lab=41` (бусад 0). Гэхдээ 100 жишээнд 20-оос 8 удаа, 1000-д 20/20; «үргэлж 0–100» (P9) огт олоогүй | `cov-hypothesis.json`, `hypothesis-detection-rate.txt` |
-| AI 1 — Gemini | 70 | 39/39 = **100.0%** | 30/30 = **100.0%** | **Тийм** — эхний prompt-оор 1 тест (`lab=41`); hallucination 0 (тайлбарт 1) | `cov-ai1-after.json` |
-| AI 2 — ChatGPT | 112 | 39/39 = **100.0%** | 30/30 = **100.0%** | **Тийм** — эхний prompt-оор 4, давталтын дараа 13 тест; hallucination 9 (NaN) | `cov-ai2-after.json` |
+| AI 1 — Gemini (Auto) | 70 | 39/39 = **100.0%** | 30/30 = **100.0%** | **Тийм** — эхний prompt-оор 1 тест (`lab=41`); hallucination 0 (тайлбарт 1) | `cov-ai1-after.json` |
+| AI 2 — ChatGPT (6.2, High) | 112 | 39/39 = **100.0%** | 30/30 = **100.0%** | **Тийм** — эхний prompt-оор 4, давталтын дараа 13 тест; hallucination 9 (NaN) | `cov-ai2-after.json` |
 
 ## Дүгнэлт
 
