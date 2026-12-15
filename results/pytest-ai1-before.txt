@@ -1,0 +1,22 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-8.4.2, pluggy-1.7.0
+rootdir: /Users/narmandah/Uni/F.CSA313-lab13-autogen
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1, cov-7.1.0, hypothesis-6.170.36
+collected 51 items
+
+tests_ai1/test_calc.py ............................................x.... [ 96%]
+..                                                                       [100%]
+
+================================ tests coverage ================================
+_______________ coverage: platform darwin, python 3.14.6-final-0 _______________
+
+Name      Stmts   Miss Branch BrPart  Cover   Missing
+-----------------------------------------------------
+calc.py      39      0     30      0   100%
+-----------------------------------------------------
+TOTAL        39      0     30      0   100%
+Coverage JSON written to file results/cov-ai1-before.json
+=========================== short test summary info ============================
+XFAIL tests_ai1/test_calc.py::test_total_score_out_of_range_raises[5-41-5-5-15] - НУУЦ АЛДАА calc.py:62 — `lab > 50`, спецификаци «лаб 0-40»: AI зөв, КОД буруу
+======================== 50 passed, 1 xfailed in 0.09s =========================

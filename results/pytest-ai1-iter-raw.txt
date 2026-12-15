@@ -1,0 +1,11 @@
+============================= test session starts ==============================
+platform darwin -- Python 3.14.6, pytest-8.4.2, pluggy-1.7.0
+rootdir: /Users/narmandah/Uni/F.CSA313-lab13-autogen
+configfile: pyproject.toml
+plugins: platformdirs-4.15.1, cov-7.1.0, hypothesis-6.170.36
+collected 70 items
+
+tests_ai1/test_calc.py ............................................x.... [ 70%]
+.....................                                                    [100%]
+
+======================== 69 passed, 1 xfailed in 0.10s =========================
