@@ -1,0 +1,4 @@
+default   test_p8_total_score_error_contract               олсон:  8 / 20
+default   test_p9_total_score_always_between_0_and_100     олсон:  0 / 20
+thorough  test_p8_total_score_error_contract               олсон: 20 / 20
+thorough  test_p9_total_score_always_between_0_and_100     олсон:  0 / 20
